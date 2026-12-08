@@ -977,6 +977,17 @@ def main():
         try:
             df_vendas = load_vendas()
             vendas_data = build_vendas_data(df_vendas, df_meta)
+            # Trava: se a extração Hotmart do Stract falhar no meio, a aba fica pela metade
+            # e o dash "perde" vendas. Vendas só crescem (fora reembolsos), então se vier
+            # bem menos que a última leitura boa, mantém a última leitura boa.
+            _cache = Path("vendas_cache.json")
+            _ant = json.loads(_cache.read_text()) if _cache.exists() else None
+            _n_ant = (_ant or {}).get("totals", {}).get("vendas", 0)
+            if _ant and vendas_data["totals"]["vendas"] < 0.9 * _n_ant:
+                print(f"  ⚠ aba hotmart incompleta ({vendas_data['totals']['vendas']} vendas < {_n_ant} da última leitura): mantendo a anterior")
+                vendas_data = _ant
+            else:
+                _cache.write_text(json.dumps(vendas_data, ensure_ascii=False))
             t = vendas_data["totals"]
             print(f"  ✓ {t['vendas']} vendas | receita {MOEDA_SIMBOLO}{t['receita']:,.2f} | "
                   f"invest {MOEDA_SIMBOLO}{t['invest']:,.2f} | ROAS {t['roas']}x")
