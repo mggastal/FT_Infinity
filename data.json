@@ -2,12 +2,12 @@
   "cliente": "Longevidad Feminina",
   "cor": "#252F26",
   "letra": "LF",
-  "lancamento": "CERT-ELF-OUT-2026",
+  "lancamento": "CERT-ELF-FEV27",
   "atualizado": "18/12/2026",
   "kpis": {
-    "spend": 25486.63,
+    "spend": 0.0,
     "vendas": 1341,
     "faturamento": 13410.0,
-    "cpa": 39.58
+    "cpa": null
   }
 }
