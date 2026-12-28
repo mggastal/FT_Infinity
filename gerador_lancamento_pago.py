@@ -50,7 +50,7 @@ PRODUTO_CERT = {"nome":"Longeva - Certificación en Longevidad Femenina","apelid
 # (CDMX = UTC-6 fixo, sem horário de verão desde 2022) → desloca -3h para o dia bater com o painel.
 FUSO_VENDAS_H = -3
 ABA_VENDAS_FORA = "Vendas por fora"   # vendas fora da Hotmart, somadas à Certificación
-LANCAMENTO_INICIO = "19/12/2026"  # começo do lançamento atual: vendas, upsells e respostas de pesquisa ANTES desta data
+LANCAMENTO_INICIO = "29/12/2026"  # começo do lançamento atual: vendas, upsells e respostas de pesquisa ANTES desta data
                                   # são do lançamento anterior (backup em "Outras visões") e ficam fora. Atualize ao abrir o carrinho.
 CERT_INICIO  = LANCAMENTO_INICIO   # vendas da Certificación antes desta data ficam fora
 # Upsells do lançamento — identificados pelo CÓDIGO DE OFERTA (o produto pode vender por outras ofertas fora do lançamento)
