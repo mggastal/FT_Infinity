@@ -45,6 +45,8 @@ EXTRAS_ORIGEM    = "Orgânico"            # Pago | Orgânico (entra no gráfico 
 # Produto PRINCIPAL do lançamento (alto ticket) — página própria com atribuição por jornada.
 # Vendas dele não têm SCK; origem/destino são herdados da compra do Acceso VIP pelo E-MAIL do
 # comprador (cruzamento feito AQUI no gerador — e-mails nunca vão para o HTML público).
+MOSTRAR_CERT = False   # False = oculta a Certificación neste lançamento; pôr True quando abrir o carrinho.
+                       # ATENÇÃO: a Hotmart traz as PARCELAS da turma anterior como vendas novas (ex.: 13 em 30/12/26)
 PRODUTO_CERT = {"nome":"Longeva - Certificación en Longevidad Femenina","apelido":"Ventas Certificación","valor":897}
 # Fuso das vendas: o Stract entrega a Hotmart em Brasília (zone -3). O lançamento é no México
 # (CDMX = UTC-6 fixo, sem horário de verão desde 2022) → desloca -3h para o dia bater com o painel.
@@ -807,6 +809,8 @@ def load_cert():
     """Vendas do produto principal. Origem/destino: 1º pela coluna de origem preenchida na aba
     dedicada 'hotmart-CertificacionELF' (UTMs da captura); 2º herdada da compra do Acceso VIP
     via e-mail. Exporta apenas agregados — e-mails nunca vão para o HTML."""
+    if not MOSTRAR_CERT:
+        print("  Cert: oculta neste lançamento (MOSTRAR_CERT = False)"); return None, []
     if not PRODUTO_CERT or _DF_HOT_ALL is None: return None, []
     # ── fonte: aba dedicada; fallback aba hotmart ──
     try:
