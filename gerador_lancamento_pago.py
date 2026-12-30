@@ -74,9 +74,11 @@ PESQUISAS_COMPARATIVO = [{"aba":"Pesquisa anterior out26 - captacao","rotulo":"C
                          {"aba":"Pesquisa anterior ago26 - alunos","rotulo":"Alunos ago/26"}]
 PESQ_COMP_MAX_CATS = 7   # respostas além das 7 mais frequentes viram "Otros"
 
+META_INVEST      = 60000   # meta de investimento do lançamento (US$), definida em 30/12/26
+META_ROAS        = 0.60    # meta mínima de ROAS da captação (com upsells): mostra no KPI e define o verde
 CPA_BOM          = 14
 CPA_MEDIO        = 21
-ROAS_BOM         = 0.69
+ROAS_BOM         = META_ROAS   # verde = na meta ou acima
 ROAS_MEDIO       = 0.5
 
 # Metas do funil — define cores (verde/amarelo/vermelho) nas taxas
@@ -1193,6 +1195,8 @@ def inject_all(tpl, meta_k, meta_d, meta_dc, meta_raw_c, meta_t, meta_bd, hot_k,
     html=replace_js_const(html,"HOT_RAW",      hot_raw)
     html=replace_js_const(html,"REGIAO_RAW",   regiao_raw)
     html=replace_js_const(html,"LADOS",        LADOS_COMPARATIVO if LADOS_COMPARATIVO else None)
+    html=replace_js_const(html,"META_INVEST",  META_INVEST)
+    html=replace_js_const(html,"META_ROAS",    META_ROAS)
     html=replace_js_const(html,"CERT",         cert_info)
     html=replace_js_const(html,"CERT_RAW",     cert_raw)
     html=replace_js_const(html,"UPSELLS_INFO", ups_info if ups_info else None)
