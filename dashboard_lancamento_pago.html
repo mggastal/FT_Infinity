@@ -71,6 +71,9 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 .k4{grid-template-columns:repeat(4,1fr);}
 .k3{grid-template-columns:repeat(3,1fr);}
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 15px;position:relative;overflow:hidden;box-shadow:var(--sh);}
+/* barrinha da meta de investimento: na base do card, não ocupa altura */
+.kpi-meta{position:absolute;left:15px;right:15px;bottom:6px;height:3px;border-radius:3px;background:rgba(100,116,139,.22);overflow:hidden;}
+.kpi-meta i{display:block;height:100%;min-width:4px;background:#059669;border-radius:3px;}
 .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kc,#e2e8f0);}
 .kpi-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:5px;}
 .kpi-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;line-height:1;color:var(--kc,var(--text));margin-bottom:2px;}
@@ -1027,6 +1030,7 @@ function funnelCls(v,bom,medio){
   if(v>=medio) return {cls:'cw2',col:'#d97706'};
   return {cls:'cr',col:'#dc2626'};
 }
+function barraMeta(v){return META_INVEST>0?`<div class="kpi-meta"><i style="width:${Math.min(100,(v||0)/META_INVEST*100).toFixed(1)}%"></i></div>`:'';}
 function roasCls(v){return !v?'cn':v>=ROAS_BOM?'cg':v>=ROAS_MEDIO?'cw2':'cr';}
 // CPM: menor = melhor (lógica inversa)
 function cpmCls(v){return !v?'cn':v<=CPM_BOM?'cg':v<=CPM_MEDIO?'cw2':'cr';}
@@ -1468,11 +1472,11 @@ function renderOverview(){
   const elOvK=document.getElementById('ovKpis');
   elOvK.className='krow '+(showUpsCard?'k6':'k5')+' mb14';
   elOvK.innerHTML=`
-    <div class="kpi" style="--kc:#334155"><div class="kpi-lbl">Investimento</div><div class="kpi-val" style="font-size:16px;color:var(--text)">${fR(spendF)}</div><div class="kpi-sub">${(typeof META_INVEST!=='undefined'&&META_INVEST>0)?('meta '+fR(META_INVEST)+' · '+r2(spendF/META_INVEST*100).toFixed(1)+'%'):'Meta Ads'}</div></div>
+    <div class="kpi" style="--kc:#334155"><div class="kpi-lbl">Investimento</div><div class="kpi-val" style="font-size:16px;color:var(--text)">${fR(spendF)}</div><div class="kpi-sub">${(typeof META_INVEST!=='undefined'&&META_INVEST>0)?('meta '+fR(META_INVEST)+' · '+r2(spendF/META_INVEST*100).toFixed(1)+'%'):'Meta Ads'}</div>${barraMeta(spendF)}</div>
     <div class="kpi" style="--kc:#059669"><div class="kpi-lbl">Faturamento Total</div><div class="kpi-val" style="font-size:16px;color:#059669">${fR(hotTotF)}</div><div class="kpi-sub">${FONTE_LABEL}</div></div>
     <div class="kpi" style="--kc:${roasCls(roasF)==='cg'?'#059669':roasCls(roasF)==='cw2'?'#d97706':'#dc2626'}">
       <div class="kpi-lbl">ROAS</div><div class="kpi-val ${roasCls(roasF)}">${roasF!=null?roasF.toFixed(2)+'x':'—'}</div>
-      <div class="kpi-sub">${META_ROAS>0?('meta ≥ '+META_ROAS.toFixed(2)+'x · '):''}${FONTE_LABEL} / Invest.</div></div>
+      <div class="kpi-sub">${META_ROAS>0?('meta ≥ '+META_ROAS.toFixed(2)+'x'):(FONTE_LABEL+' / Invest.')}</div></div>
     <div class="kpi" style="--kc:#334155">
       <div class="kpi-lbl">Vendas</div>
       <div class="kpi-val" style="color:var(--text)">${fN(hotQtdF)}</div>
@@ -1883,7 +1887,7 @@ function renderGeral(){
   // ── KPIs no padrão do relatório ──
   const rc=roasCls(roasFinal); const rcol=rc==='cg'?'#059669':rc==='cw2'?'#d97706':'#dc2626';
   document.getElementById('geralKpis').innerHTML=`
-    <div class="kpi" style="--kc:#334155"><div class="kpi-lbl">Investimento</div><div class="kpi-val" style="font-size:16px;color:var(--text)">${fR(inv)}</div><div class="kpi-sub">${(!CERT&&META_INVEST>0)?('meta '+fR(META_INVEST)+' · '+r2(inv/META_INVEST*100).toFixed(1)+'%'):'Meta Ads'}</div></div>
+    <div class="kpi" style="--kc:#334155"><div class="kpi-lbl">Investimento</div><div class="kpi-val" style="font-size:16px;color:var(--text)">${fR(inv)}</div><div class="kpi-sub">${(!CERT&&META_INVEST>0)?('meta '+fR(META_INVEST)+' · '+r2(inv/META_INVEST*100).toFixed(1)+'%'):'Meta Ads'}</div>${!CERT?barraMeta(inv):''}</div>
     <div class="kpi" style="--kc:#059669"><div class="kpi-lbl">Faturamento Total</div><div class="kpi-val" style="font-size:16px;color:#059669">${fR(fatTot)}</div><div class="kpi-sub">${fN(linhas.reduce((a,l)=>a+l.q,0))} vendas · todos os produtos</div></div>
     <div class="kpi" style="--kc:${rcol}"><div class="kpi-lbl">ROAS Final</div><div class="kpi-val ${rc}">${fx(roasFinal)}</div><div class="kpi-sub">${(!CERT&&META_ROAS>0)?('meta ≥ '+META_ROAS.toFixed(2)+'x · '):''}${t('TUDO / Invest.')}</div></div>`;
   // ── Gráficos diários empilhados por produto ──
