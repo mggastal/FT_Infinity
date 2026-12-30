@@ -67,7 +67,8 @@ LADOS_COMPARATIVO = [{"nome":"Vanessa","tokens":["VANESSA","VANE"]},
 # Só as perguntas da pesquisa atual são comparadas (casadas pelo texto). As anteriores são FIXAS (o filtro de
 # origem da página só mexe na pesquisa atual). [] = página Pesquisa no modo antigo (sem comparativo).
 PESQUISA_ATUAL_ROTULO = "Lançamento atual"
-PESQUISAS_COMPARATIVO = [{"aba":"Pesquisa anterior ago26 - captacao","rotulo":"Captação ago/26"},
+PESQUISAS_COMPARATIVO = [{"aba":"Pesquisa anterior out26 - captacao","rotulo":"Captação out/26"},
+                         {"aba":"Pesquisa anterior ago26 - captacao","rotulo":"Captação ago/26"},
                          {"aba":"Pesquisa anterior ago26 - alunos","rotulo":"Alunos ago/26"}]
 PESQ_COMP_MAX_CATS = 7   # respostas além das 7 mais frequentes viram "Otros"
 
@@ -975,19 +976,38 @@ def load_pesquisa():
     print("  Lendo pesquisa...")
     df = pd.read_csv(URL_PES)
     tc = next((c for c in df.columns if str(c).strip() in ("Carimbo de data/hora","Timestamp","Marca temporal","Fecha","Data")), None)
-    if LANCAMENTO_INICIO and tc is not None:
+    # TRAVA: quando a aba não existe, o gviz devolve a 1ª aba da planilha (relatório da Hotmart, com dados
+    # de compradores). Sem coluna de data de formulário = não é pesquisa → não usa e oculta a página.
+    if tc is None:
+        print("     ⚠ aba da pesquisa atual não encontrada: página Pesquisa oculta até ela existir")
+        return None
+    if LANCAMENTO_INICIO:
         dt = pd.to_datetime(df[tc], errors="coerce", dayfirst=True)
         antes = int((dt < pd.to_datetime(LANCAMENTO_INICIO, dayfirst=True)).sum())
         df = df[~(dt < pd.to_datetime(LANCAMENTO_INICIO, dayfirst=True))]
         if antes: print(f"     {antes} resposta(s) antes de {LANCAMENTO_INICIO} (lançamento anterior) ignorada(s)")
-    elif LANCAMENTO_INICIO:
-        print("     ⚠ pesquisa sem coluna de data: não deu para separar o lançamento anterior")
+    if len(df)==0:
+        print("     pesquisa atual ainda sem respostas: página Pesquisa oculta"); return None
     return df
+
+def _perguntas_abertas():
+    """Perguntas de texto livre, reconhecidas pela pesquisa anterior (mais de 50 respostas distintas).
+    No começo do lançamento há poucas respostas e uma pergunta aberta pode parecer múltipla escolha."""
+    global _ABERTAS
+    if _ABERTAS is None:
+        _ABERTAS = set()
+        for f in PESQUISAS_COMPARATIVO:
+            try:
+                d = pd.read_csv(sheet_url(_up.quote(f["aba"])))
+                _ABERTAS |= {c for c in d.columns if d[c].nunique() > 50}
+            except Exception as e: print(f"  ⚠ perguntas abertas: não leu '{f['aba']}' ({e})")
+    return _ABERTAS
+_ABERTAS = None
 
 def pesquisa_process(df, hot_qtd):
     # Perguntas dinâmicas: todas as colunas que NÃO são UTM nem de controle
     UTM_COLS=["utm_source","utm_medium","utm_campaign","utm_content"]
-    SKIP_COLS=set(UTM_COLS+["utm_term","Carimbo de data/hora","Timestamp","Email","email",
+    SKIP_COLS=set(UTM_COLS+["utm_term","Carimbo de data/hora","Timestamp","Marca temporal","Email","email",
                              "Nome","nome","ID","id","Unnamed: 0"])
     # Considerar como pergunta qualquer coluna com texto longo (provável questão)
     def _pergunta_valida(c):
@@ -1005,7 +1025,8 @@ def pesquisa_process(df, hot_qtd):
                and not c.lower().startswith("unnamed")
                and (pd.api.types.is_string_dtype(df[c])  # aceita str e object
                     or (pd.api.types.is_numeric_dtype(df[c]) and 1 < df[c].nunique() <= 11))  # escala curta (ex: 0 a 5)
-               and _pergunta_valida(c)]
+               and _pergunta_valida(c)
+               and c not in _perguntas_abertas()]
     graficos=[]
     for p in PERGUNTAS:
         if p not in df.columns: continue
@@ -1230,10 +1251,12 @@ def main():
 
     print("\n[PESQUISA]")
     df_pes=load_pesquisa()
-    pes=pesquisa_process(df_pes, hot_k["qtd"])
-    print(f"  ✓ {pes['total']} respostas")
-    pesquisa_campanha(df_pes, df_meta, pes)
-    pes["comp"]=pesquisa_comparativo(df_pes, pes["perguntas"])
+    pes=False
+    if df_pes is not None:
+        pes=pesquisa_process(df_pes, hot_k["qtd"])
+        print(f"  ✓ {pes['total']} respostas")
+        pesquisa_campanha(df_pes, df_meta, pes)
+        pes["comp"]=pesquisa_comparativo(df_pes, pes["perguntas"])
 
     print("\n[HTML]")
     if not Path(TEMPLATE_FILE).exists():

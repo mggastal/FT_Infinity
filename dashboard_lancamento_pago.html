@@ -260,7 +260,7 @@ td.g-utm,th.g-utm{background:rgba(217,119,6,.06);}
 .pzc-atual,.pzc-ant{border-radius:10px;padding:10px 8px 12px;}
 .pzc-atual{background:#eefaf2;border:2px solid #9fd9b2;box-shadow:var(--sh);}
 .pzc-ant{border:1px dashed var(--border);}
-.pzc-ant-in{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.pzc-ant-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;}
 .pzc-grp{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted2);text-align:center;margin-bottom:8px;}
 .pzc-atual .pzc-grp{color:#15803d;}
 [data-theme="dark"] .pzc-atual{background:rgba(74,222,128,.07);border-color:rgba(74,222,128,.35);}
@@ -700,7 +700,7 @@ let LANG=(function(){
 })();
 const I18N={
   // Pesquisa · comparativo
-  'Lançamento atual':'Lanzamiento actual','Captação ago/26':'Captación ago/26','Alunos ago/26':'Alumnas ago/26',
+  'Lançamento atual':'Lanzamiento actual','Captação out/26':'Captación oct/26','Captação ago/26':'Captación ago/26','Alunos ago/26':'Alumnas ago/26',
   'Resposta':'Respuesta','Pergunta não existe nesta pesquisa':'La pregunta no existe en esta encuesta',
   'Δ atual vs alunos':'Δ actual vs alumnas',
   'Clique para ocultar':'Clic para ocultar','Clique para mostrar':'Clic para mostrar',
@@ -3508,7 +3508,7 @@ const PZC_CORES={light:['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#0083
                  dark: ['#3987e5','#d95926','#199e70','#c98500','#d55181','#008300','#9085e9','#e66767']};
 const PZC_OUTROS='#94a3b8';
 // comparativo único: cor = pesquisa (atual verde · captação azul · alunos laranja) — validado (CVD/contraste)
-const PZC_SERIES={light:['#1baf7a','#2a78d6','#eb6834'],dark:['#199e70','#3987e5','#d95926']};
+const PZC_SERIES={light:['#1baf7a','#4a3aa7','#2a78d6','#eb6834'],dark:['#199e70','#9085e9','#3987e5','#d95926']};
 function buildPesqComparativo(rows){
   const C=PESQUISA.comp, grid=document.getElementById('pizzaGrid');
   const dark=document.documentElement.getAttribute('data-theme')==='dark';
