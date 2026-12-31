@@ -1121,7 +1121,7 @@ function bo(extra={}){
       datalabels:{display:false}
     },
     scales:{x:{ticks:{color:TXT(),font:bf,maxTicksLimit:14},grid:{color:GRID()}},
-            y:{ticks:{color:TXT(),font:bf},grid:{color:GRID()}}},
+            y:{beginAtZero:true,ticks:{color:TXT(),font:bf},grid:{color:GRID()}}},
     ...extra};
 }
 
@@ -1571,7 +1571,7 @@ function renderOverview(){
         x:{ticks:{color:TXT(),font:bf,maxTicksLimit:14},grid:{color:GRID()}},
         y:{beginAtZero:true,ticks:{color:TXT(),font:bf,callback:v=>MOEDA+v.toLocaleString()},grid:{color:GRID()}},
         y1:{beginAtZero:true,position:'right',ticks:{color:'#f97316',font:bf},grid:{display:false},grace:'20%'},
-        y2:{position:'right',ticks:{color:'#555',font:bf,callback:v=>MOEDA+v.toFixed(0)},grid:{display:false},offset:true},
+        y2:{beginAtZero:true,position:'right',ticks:{color:'#555',font:bf,callback:v=>MOEDA+v.toFixed(0)},grid:{display:false},offset:true},
         y3:{display:'auto',position:'right',beginAtZero:true,ticks:{color:'#8b5cf6',font:bf,callback:v=>v.toFixed(1)+'x'},grid:{display:false}},
       },plugins:{...bo().plugins,legend:{...bo().plugins.legend,onClick:(e,item,legend)=>{
         const ch=legend.chart; const i=item.datasetIndex; const vis=ch.isDatasetVisible(i);
@@ -2632,7 +2632,7 @@ function renderMeta(){
       x:{ticks:{color:TXT(),font:bf,maxTicksLimit:14},grid:{color:GRID()}},
       y:{beginAtZero:true,ticks:{color:TXT(),font:bf,callback:v=>MOEDA+v.toLocaleString()},grid:{color:GRID()}},
       y1:{beginAtZero:true,position:'right',ticks:{color:'#3b82f6',font:bf},grid:{display:false}},
-      y2:{position:'right',ticks:{color:'#555',font:bf,callback:v=>MOEDA+v.toFixed(0)},grid:{display:false},offset:true},
+      y2:{beginAtZero:true,position:'right',ticks:{color:'#555',font:bf,callback:v=>MOEDA+v.toFixed(0)},grid:{display:false},offset:true},
     }}
   });
 
