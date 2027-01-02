@@ -205,11 +205,41 @@ PAIS_2L = {"colombia":"CO","mexico":"MX","estados unidos":"US","estados unidos d
     "guatemala":"GT","espana":"ES","republica dominicana":"DO","puerto rico":"PR","canada":"CA",
     "suiza":"CH","honduras":"HN","brasil":"BR","brazil":"BR","bolivia":"BO","uruguay":"UY",
     "paraguay":"PY","venezuela":"VE","panama":"PA","nicaragua":"NI","el salvador":"SV","italia":"IT",
-    "francia":"FR","alemania":"DE","reino unido":"GB","australia":"AU","japon":"JP"}
+    "francia":"FR","alemania":"DE","reino unido":"GB","australia":"AU","japon":"JP",
+    # nomes em inglês (é como a aba "paises" do Stract/Hotmart traz)
+    "united states":"US","united states of america":"US","spain":"ES","dominican republic":"DO",
+    "switzerland":"CH","italy":"IT","france":"FR","germany":"DE","united kingdom":"GB","japan":"JP",
+    "belgium":"BE","belgica":"BE","netherlands":"NL","paises bajos":"NL","austria":"AT","ireland":"IE","irlanda":"IE",
+    "sweden":"SE","suecia":"SE","norway":"NO","noruega":"NO","cuba":"CU","israel":"IL","turkey":"TR","turquia":"TR","angola":"AO","maldives":"MV"}
 def pais_code(nome):
     n=_norm_pais(nome)
     if not n or n=="nan": return ""
     return PAIS_2L.get(n, str(nome).strip().upper()[:14])
+
+# ── País pelo e-mail do comprador (aba "paises": extração Sales Participants, só Role = BUYER) ──
+# A Hotmart não deixa pedir o país junto com as vendas, por isso vem em aba separada.
+_PAIS_EMAIL = None
+def _pais_email():
+    global _PAIS_EMAIL
+    if _PAIS_EMAIL is None:
+        _PAIS_EMAIL = {}
+        try:
+            d = pd.read_csv(sheet_url("paises"), dtype=str).fillna("")
+            ce,cp,cr = ["Sales Participants "+x for x in ("Email","Country","Role")]
+            if not {ce,cp,cr} <= set(d.columns): raise ValueError("colunas inesperadas")   # aba inexistente → gviz devolve outra aba
+            d = d[(d[cr].str.strip().str.upper()=="BUYER") & (d[cp].str.strip()!="")]
+            _PAIS_EMAIL = {str(e).strip().lower(): pais_code(p) for e,p in zip(d[ce],d[cp]) if str(e).strip()}
+            print(f"  Países: {len(_PAIS_EMAIL)} compradores na aba paises")
+        except Exception as ex:
+            print(f"  ⚠ Países: aba paises indisponível ({type(ex).__name__}) — usando só a coluna País")
+    return _PAIS_EMAIL
+def pais_serie(frame, pais_col):
+    """Código do país por venda: coluna País da planilha; se vazia, busca pelo e-mail na aba paises."""
+    base = frame[pais_col].apply(pais_code) if pais_col else pd.Series("", index=frame.index)
+    c = next((x for x in frame.columns if "buyer email" in str(x).lower()), None)
+    if c is None: return base
+    m = _pais_email()
+    return base.where(base!="", frame[c].apply(lambda e: m.get(str(e).strip().lower(), "")))
 
 # ══ HOTMART + SCK (carrega primeiro para ter ticket_medio) ══
 import html as _html, urllib.parse as _up
@@ -330,7 +360,7 @@ def load_hotmart():
     df["oferta"] = g_on(df,col,"Offer Code").astype(str).str.strip().str.lower().replace({"nan":""})
     # País do comprador (coluna "País")
     pais_col = next((c for c in df.columns if _norm_pais(c) in ("pais","country","pais do comprador")), None)
-    df["pais"] = df[pais_col].apply(pais_code) if pais_col else ""
+    df["pais"] = pais_serie(df, pais_col)
     # Pago = oferta de tráfego OU SCK com os IDs do anúncio (veio de um clique em anúncio)
     _por_id = g_on(df,col,"Tracking Source SCK").apply(lambda s: sck_por_id(s) is not None).astype(bool)
     df["origem_sck"] = (df["oferta"].isin(pago_set) | _por_id).map({True:"Pago",False:"Orgânico"})
@@ -756,7 +786,7 @@ def _jornada_acceso():
         ev["_nome"] = g_on(ev,colA,"Buyer Name").apply(_norm_nome)
         ev["_date"] = _order_dt(g_on(ev,colA,"Order Date"))
         pais_col = next((c for c in ev.columns if _norm_pais(c) in ("pais","country","pais do comprador")), None)
-        ev["_ps"] = ev[pais_col].apply(pais_code) if pais_col else ""
+        ev["_ps"] = pais_serie(ev, pais_col)
         pago_set = {o.lower() for o in OFERTAS_PAGO}
         ev = ev.sort_values("_date")
         for _,r in ev.iterrows():
@@ -838,7 +868,7 @@ def load_cert():
         if antes: print(f"  Cert: {antes} venda(s) de teste antes de {CERT_INICIO} ignorada(s)")
     cert["_email"] = g_on(cert,col,"Buyer Email").astype(str).str.strip().str.lower()
     pais_col = next((c for c in cert.columns if _norm_pais(c) in ("pais","country","pais do comprador")), None)
-    cert["ps"] = cert[pais_col].apply(pais_code) if pais_col else ""
+    cert["ps"] = pais_serie(cert, pais_col)
     cert["of"] = g_on(cert,col,"Offer Code").astype(str).str.strip().str.lower()
     # ── colunas do cruzamento manual na aba (cliente): código de origem da captação + Pago/Org/VSL/Não encontrado ──
     col_cod = next((c for c in cert.columns if "code origem" in c.lower()), None)
